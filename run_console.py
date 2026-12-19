@@ -41,10 +41,17 @@ def part_matcher():
                  "人工智能有哪些典型应用", "人工智能会带来哪些伦理问题",
                  "今天天气怎么样？", "什么是区块链？"]:
         r = mt.match_question(text)
+        kws = "{" + "，".join(sorted(r["user_keywords"])) + "}"
         print("问：%s" % text)
-        print("    关键词集合：%s" % ("{" + "，".join(sorted(r["user_keywords"])) + "}"))
-        print("    类别命中：%s" % {c: sorted(v) for c, v in r["category_hits"].items() if v})
-        print("    匹配：%s  匹配度=%d  交集=%s" % (
+        print("    关键词集合：%s（%d 个）" % (kws, len(r["user_keywords"])))
+        if r["categories"]:
+            hit = r["category_hits"][r["categories"][0]]
+            print("    类别判断：%s（类内命中：%s）" % ("、".join(r["categories"]), "、".join(sorted(hit))))
+        elif any(r["category_hits"].values()):
+            print("    类别判断：未锁定类别")
+        else:
+            print("    类别判断：未命中任何类别")
+        print("    匹配结果：%s  匹配度=%d  交集=%s" % (
             r["best_question"] if r["matched"] else "未匹配",
             r["score"], "{" + "，".join(sorted(r["overlap"])) + "}"))
         print()
